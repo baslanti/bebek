@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bebeğimin İhtiyaç Listesi</title>
+    <!-- Mobil Ana Ekran (PWA) ve iOS Uygulama Simgesi Ayarları -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Bebeğim">
+    <meta name="theme-color" content="#0D9488">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="apple-touch-icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#F0FDFA',
+                            100: '#CCFBF1',
+                            200: '#99F6E4',
+                            400: '#2DD4BF',
+                            500: '#14B8A6',
+                            600: '#0D9488',
+                            700: '#0F766E',
+                        },
+                        cream: '#FAF8F5',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F1F5F9;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center text-slate-800 antialiased">
+
+    <!-- Ana Telefon Uygulaması Çerçevesi -->
+    <div id="app" class="w-full max-w-md min-h-screen bg-cream flex flex-col relative shadow-2xl sm:my-4 sm:min-h-[820px] sm:rounded-[2.25rem] sm:overflow-hidden sm:border sm:border-slate-200/80">
+
+        <!-- Üst Başlık -->
+        <header id="app-header" class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100 px-4 py-3.5 flex items-center justify-between gap-2">
+        </header>
+
+        <!-- Ana İçerik Alanı -->
+        <main id="app-main" class="flex-1 overflow-y-auto pb-28 px-4 pt-4 space-y-4">
+        </main>
+
+        <!-- Alt Navigasyon Çubuğu -->
+        <nav class="fixed sm:sticky bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-2 flex items-center justify-around">
+            <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl transition-colors text-brand-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                </svg>
+                <span class="text-[11px] font-semibold">Listelerim</span>
+            </button>
+
+            <button onclick="switchTab('budget')" id="nav-budget" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl transition-colors text-slate-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span class="text-[11px] font-semibold">Harcamalar</span>
+            </button>
+
+            <button onclick="switchTab('notes')" id="nav-notes" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl transition-colors text-slate-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+                <span class="text-[11px] font-semibold">Notlar</span>
+            </button>
+
+            <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl transition-colors text-slate-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span class="text-[11px] font-semibold">Ayarlar</span>
+            </button>
+        </nav>
+
+        <!-- Bildirim (Toast) Kutusu -->
+        <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+            <div class="bg-slate-900/90 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+                <span id="toast-text">Kaydedildi</span>
+            </div>
+        </div>
+
+        <!-- Yeni Bölüm Ekleme Modalı -->
+        <div id="modal-new-list" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
+            <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-slate-800">Yeni Bölüm Oluştur</h3>
+                    <button onclick="closeNewListModal()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Bölüm Adı</label>
+                        <input id="new-list-title" type="text" placeholder="Örn: Bebek Odası, Hastane Çantası..." onkeydown="if(event.key==='Enter') createNewList()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1.5">Simge Seçin</label>
+                        <div id="emoji-picker" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeNewListModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold">Vazgeç</button>
+                    <button onclick="createNewList()" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold shadow-sm shadow-brand-200">Oluştur</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Not Ekleme / Düzenleme Modalı -->
+        <div id="modal-note" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
+            <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 id="modal-note-heading" class="text-base font-bold text-slate-800">Yeni Not Ekle</h3>
+                    <button onclick="closeNoteModal()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Not Başlığı</label>
+                        <input id="note-title-input" type="text" placeholder="Örn: Doktor Soruları, Hastane Çantası..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Not İçeriği</label>
+                        <textarea id="note-content-input" rows="5" placeholder="Notunuzu buraya yazın..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm leading-relaxed focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 resize-none"></textarea>
+                    </div>
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button onclick="closeNoteModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold">Vazgeç</button>
+                    <button onclick="saveNote()" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold shadow-sm shadow-brand-200">Kaydet</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Onay Modalı -->
+        <div id="modal-confirm" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+            <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-4 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </div>
+                <div class="space-y-1">
+                    <h3 id="confirm-title" class="text-base font-bold text-slate-800">Emin misiniz?</h3>
+                    <p id="confirm-desc" class="text-xs text-slate-500 leading-relaxed">Bu işlem geri alınamaz.</p>
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold">Vazgeç</button>
+                    <button id="confirm-action-btn" class="flex-1 py-2.5 rounded-xl bg-rose-500 text-white text-sm font-semibold">Sil</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ==========================================================================
+           VARSAYILAN VERİLER (GÖRSELLERDEKİ TÜM LİSTELER VE NOTLAR)
+           ========================================================================== */
+        const STORAGE_KEY = 'bebek_ihtiyac_listesi_v3';
+        const EMOJI_OPTIONS = ['🍼', '🛁', '🤱', '🧷', '👕', '👶', '🛏️', '🧥', '🎒', '🧸', '🚗', '🏥', '💊', '🧼', '🎀', '⭐'];
+
+        function makeItem(id, name, qty = 1) {
+            return { id, name, qty, bought: false, price: '' };
+        }
+
+        const DEFAULT_LISTS = [
+            {
+                id: 'bebek-bakimi',
+                title: 'Bebek Bakımı',
+                emoji: '🛁',
+                items: [
+                    makeItem('bb-1', '2-3 Kapüşonlu havlu', 2),
+                    makeItem('bb-2', '2-4 yıkama bezi', 3),
+                    makeItem('bb-3', 'Banyo oyuncakları', 1),
+                    makeItem('bb-4', 'Banyo termometresi', 1),
+                    makeItem('bb-5', 'Bebek banyo jeli', 1),
+                    makeItem('bb-6', 'Bebek banyo losyonu', 1),
+                    makeItem('bb-7', 'Bebek banyo yağı', 1),
+                    makeItem('bb-8', 'Bebek küveti ya da banyosu', 1),
+                    makeItem('bb-9', 'Bebek çamaşır deterjanı', 1),
+                    makeItem('bb-10', 'Bebek şampuanı', 1),
+                    makeItem('bb-11', 'Güvenli tırnak çakısı', 1),
+                    makeItem('bb-12', 'Nazal aspiratör', 1),
+                    makeItem('bb-13', 'Pamuklu çubuk / pamuk topu', 1),
+                    makeItem('bb-14', 'Tarak / yumuşak fırça', 1),
+                    makeItem('bb-15', 'Yumuşak sünger', 1)
+                ]
+            },
+            {
+                id: 'biberonla-besleme',
+                title: 'Biberonla Besleme',
+                emoji: '🍼',
+                items: [
+                    makeItem('bib-1', '5 Önlük', 5),
+                    makeItem('bib-2', '6-8 Biberon', 6),
+                    makeItem('bib-3', '6-8 biberon emziği', 6),
+                    makeItem('bib-4', 'Bebek için süt tozu', 1),
+                    makeItem('bib-5', 'Biberon fırçası', 1),
+                    makeItem('bib-6', 'Biberon ısıtıcı', 1),
+                    makeItem('bib-7', 'Sterilizatör kiti', 1)
+                ]
+            },
+            {
+                id: 'emzirme',
+                title: 'Emzirme',
+                emoji: '🤱',
+                items: [
+                    makeItem('emz-1', '3 Emzirme sütyeni', 3),
+                    makeItem('emz-2', '5 Önlük', 5),
+                    makeItem('emz-3', '6-8 Biberon', 6),
+                    makeItem('emz-4', '6-8 biberon emziği', 6),
+                    makeItem('emz-5', 'Anne sütü saklama kapları', 1),
+                    makeItem('emz-6', 'Bir kutu göğüs pedi', 1),
+                    makeItem('emz-7', 'Bol bluzlar', 2),
+                    makeItem('emz-8', 'Emzirme yastığı', 1),
+                    makeItem('emz-9', 'Emzirme şalı', 1),
+                    makeItem('emz-10', 'Göğüs pompası', 1),
+                    makeItem('emz-11', 'Meme ucu kremi', 1)
+                ]
+            },
+            {
+                id: 'alt-degistirme',
+                title: 'Alt Değiştirme',
+                emoji: '🧷',
+                items: [
+                    makeItem('alt-1', 'Alt değiştirme minderi ve örtüsü', 1),
+                    makeItem('alt-2', 'Bebe losyonu', 1),
+                    makeItem('alt-3', 'Bebek bezleri', 1),
+                    makeItem('alt-4', 'Bebekler için ıslak mendil', 1),
+                    makeItem('alt-5', 'El bezi', 2),
+                    makeItem('alt-6', 'Kapaklı çöp tenekesi ya da kova', 1),
+                    makeItem('alt-7', 'Krem', 1),
+                    makeItem('alt-8', 'Kullan-at çöp torbası', 1),
+                    makeItem('alt-9', 'Pamuklu çubuk / pamuk topu', 1)
+                ]
+            },
+            {
+                id: 'giyim',
+                title: 'Giyim',
+                emoji: '👕',
+                items: [
+                    makeItem('giy-1', '1 Ceket', 1),
+                    makeItem('giy-2', '1 Eşofman takımı', 1),
+                    makeItem('giy-3', '1 Kazak', 1),
+                    makeItem('giy-4', '1 Çift Eldiven', 1),
+                    makeItem('giy-5', '1 Şal', 1),
+                    makeItem('giy-6', '2 Bebek battaniyesi', 2),
+                    makeItem('giy-7', '2 kep ya da bebek şapkası', 2),
+                    makeItem('giy-8', '3 Çift Bebek Eldiveni', 3),
+                    makeItem('giy-9', '5 Hırka', 5),
+                    makeItem('giy-10', '5 Patikli Pantolon', 5),
+                    makeItem('giy-11', '5 Tek Parça Tulum', 5),
+                    makeItem('giy-12', '5 Tek Parça Tulum Pijama', 5),
+                    makeItem('giy-13', '5 Çift Çorap', 5)
+                ]
+            },
+            {
+                id: 'tulum-zibin',
+                title: 'Tulumlar & Zıbın (Mevsim Geçişi)',
+                emoji: '👶',
+                items: [
+                    makeItem('tz-1', '0-1 ay: 3-4 adet, uzun kollu, pamuklu tulum', 3),
+                    makeItem('tz-2', '0-1 ay: 3-4 adet alt üst takım (hastane çıkışı set)', 3),
+                    makeItem('tz-3', '0-3 ay: 5-6 adet uzun kollu tulum (çok kalın olmayan)', 5),
+                    makeItem('tz-4', '0-3 ay: 5-6 adet alt üst takım', 5),
+                    makeItem('tz-5', '3-6 ay: 5-6 adet ince, kısa/yarım kollu tulum', 5),
+                    makeItem('tz-6', 'Uzun kollu zıbın (body): 5-6 adet', 5),
+                    makeItem('tz-7', 'Kısa kollu zıbın (body): 4-5 adet', 4),
+                    makeItem('tz-8', 'Kolsuz zıbın (body): 5-6 adet', 5)
+                ]
+            },
+            {
+                id: 'uyku-battaniye',
+                title: 'Uyku, Hastane Çıkışı & Battaniye',
+                emoji: '🛏️',
+                items: [
+                    makeItem('ub-1', 'İlk 2-3 ay uyku kundağı/gurusu (1.0 TOG ya da TOGsız)', 1),
+                    makeItem('ub-2', '2-3 ay sonrası 0.2 - 0.3 TOG uyku tulumu', 1),
+                    makeItem('ub-3', 'Hastane çıkışı seti (1-2 takım)', 2),
+                    makeItem('ub-4', '2 ince pamuklu battaniye', 2),
+                    makeItem('ub-5', '1 orta kalın battaniye (serin günler için)', 1),
+                    makeItem('ub-6', '2-3 müslin örtü (tek katlı, 4 katlı)', 3),
+                    makeItem('ub-7', '1 kalın battaniye (sonraki kış dönemi için)', 1),
+                    makeItem('ub-8', 'İlk ay için 2-3 ince şapka + 1 bere', 3)
+                ]
+            },
+            {
+                id: 'ekstra-parcalar',
+                title: 'Ekstra Parçalar',
+                emoji: '🧥',
+                items: [
+                    makeItem('eks-1', '4-5 çift çorap', 4),
+                    makeItem('eks-2', '1-2 çift patik (+6 ay için)', 1),
+                    makeItem('eks-3', '1-2 ince hırka ya da yelek', 2),
+                    makeItem('eks-4', '4-5 adet önlük', 4)
+                ]
+            }
+        ];
+
+        const DEFAULT_NOTES = [
+            {
+                id: 'note-mevsim',
+                title: 'Mayıs - Haziran Mevsim Geçişi Notları',
+                content:
+                    '• Beden seçimi: Doğum kilosu düşükse 0-1 ay biraz daha fazla alınabilir. Ama ağırlıklı olarak 0-3 ay kıyafetler kullanılacak.\n' +
+                    '• İlkbahar döneminde çok kalın parçalar yerine ince katmanlar çok daha işlevsel olur.\n' +
+                    '• Mevsim geçişinde doğan bebekler için en önemlisi kat kat giydirmek. Zıbın + tulum + hırka şeklinde kombinleyebilirsiniz.\n' +
+                    '• Astronot mont alma.',
+                updatedAt: new Date().toLocaleDateString('tr-TR')
+            }
+        ];
+
+        const DEFAULT_SETTINGS = {
+            babyName: '',
+            gender: 'unknown', // 'unknown' | 'girl' | 'boy'
+            lmpDate: ''        // YYYY-MM-DD
+        };
+
+        /* ==========================================================================
+           UYGULAMA DURUMU (STATE)
+           ========================================================================== */
+        let state = {
+            lists: [],
+            notes: [],
+            settings: { ...DEFAULT_SETTINGS },
+            activeTab: 'home',      // 'home' | 'budget' | 'notes' | 'settings'
+            activeListId: null,     // null => listeler ana ekranı, string => detay
+            filter: 'all'           // 'all' | 'bought' | 'remaining'
+        };
+
+        let selectedNewListEmoji = '🎒';
+        let editingNoteId = null;
+        let pendingConfirmAction = null;
+        let toastTimer = null;
+
+        function clone(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.lists = Array.isArray(parsed.lists) && parsed.lists.length ? parsed.lists : clone(DEFAULT_LISTS);
+                    state.notes = Array.isArray(parsed.notes) ? parsed.notes : clone(DEFAULT_NOTES);
+                    state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+                } else {
+                    state.lists = clone(DEFAULT_LISTS);
+                    state.notes = clone(DEFAULT_NOTES);
+                    state.settings = { ...DEFAULT_SETTINGS };
+                    saveState();
+                }
+            } catch (e) {
+                console.error('Veri yüklenemedi:', e);
+                state.lists = clone(DEFAULT_LISTS);
+                state.notes = clone(DEFAULT_NOTES);
+                state.settings = { ...DEFAULT_SETTINGS };
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    lists: state.lists,
+                    notes: state.notes,
+                    settings: state.settings
+                }));
+            } catch (e) {
+                console.error('Veri kaydedilemedi:', e);
+            }
+        }
+
+        /* ==========================================================================
+           YARDIMCI FONKSİYONLAR
+           ========================================================================== */
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function parsePrice(val) {
+            if (val === '' || val === null || val === undefined) return 0;
+            const num = parseFloat(String(val).replace(',', '.'));
+            return isNaN(num) || num < 0 ? 0 : num;
+        }
+
+        function formatTL(amount) {
+            const num = Number(amount) || 0;
+            return num.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ₺';
+        }
+
+        function getListStats(list) {
+            let totalCount = list.items.length;
+            let boughtCount = 0;
+            let totalSpent = 0;
+            let boughtSpent = 0;
+            let remainingSpent = 0;
+
+            list.items.forEach(item => {
+                const p = parsePrice(item.price);
+                totalSpent += p;
+                if (item.bought) {
+                    boughtCount++;
+                    boughtSpent += p;
+                } else {
+                    remainingSpent += p;
+                }
+            });
+
+            return { totalCount, boughtCount, totalSpent, boughtSpent, remainingSpent };
+        }
+
+        function getGrandStats() {
+            let totalCount = 0;
+            let boughtCount = 0;
+            let totalSpent = 0;
+            let boughtSpent = 0;
+            let remainingSpent = 0;
+
+            state.lists.forEach(list => {
+                const s = getListStats(list);
+                totalCount += s.totalCount;
+                boughtCount += s.boughtCount;
+                totalSpent += s.totalSpent;
+                boughtSpent += s.boughtSpent;
+                remainingSpent += s.remainingSpent;
+            });
+
+            return { totalCount, boughtCount, totalSpent, boughtSpent, remainingSpent };
+        }
+
+        function getPregnancyInfo() {
+            const { lmpDate } = state.settings;
+            if (!lmpDate) return null;
+            const parts = lmpDate.split('-');
+            if (parts.length !== 3) return null;
+
+            const lmp = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            if (isNaN(lmp.getTime())) return null;
+
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diffDays = Math.floor((today - lmp) / (1000 * 60 * 60 * 24));
+            if (diffDays < 0) return null;
+
+            const weeks = Math.floor(diffDays / 7);
+            const days = diffDays % 7;
+            const dueDate = new Date(lmp.getTime() + 280 * 24 * 60 * 60 * 1000);
+            const remainingDays = Math.max(0, 280 - diffDays);
+            const progressPct = Math.min(100, Math.max(0, Math.round((diffDays / 280) * 100)));
+
+            return {
+                weeks,
+                days,
+                diffDays,
+                remainingDays,
+                progressPct,
+                dueDateStr: dueDate.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
+            };
+        }
+
+        function getGenderTheme() {
+            if (state.settings.gender === 'girl') {
+                return {
+                    badge: 'bg-pink-50 text-pink-600 border-pink-100',
+                    gradient: 'from-pink-500 to-rose-400',
+                    icon: '🎀',
+                    label: 'Kız Bebek'
+                };
+            }
+            if (state.settings.gender === 'boy') {
+                return {
+                    badge: 'bg-sky-50 text-sky-600 border-sky-100',
+                    gradient: 'from-sky-500 to-cyan-500',
+                    icon: '💙',
+                    label: 'Erkek Bebek'
+                };
+            }
+            return {
+                badge: 'bg-brand-50 text-brand-700 border-brand-100',
+                gradient: 'from-brand-600 to-teal-500',
+                icon: '👶',
+                label: 'Bebeğimiz'
+            };
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const text = document.getElementById('toast-text');
+            if (!toast || !text) return;
+            text.textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
+        }
+
+        /* ==========================================================================
+           NAVİGASYON
+           ========================================================================== */
+        function switchTab(tab) {
+            state.activeTab = tab;
+            if (tab !== 'home') {
+                state.activeListId = null;
+            }
+            updateNavIcons();
+            render();
+            document.getElementById('app-main').scrollTop = 0;
+        }
+
+        function openList(listId) {
+            state.activeTab = 'home';
+            state.activeListId = listId;
+            state.filter = 'all';
+            updateNavIcons();
+            render();
+            document.getElementById('app-main').scrollTop = 0;
+        }
+
+        function goBackToLists() {
+            state.activeListId = null;
+            render();
+            document.getElementById('app-main').scrollTop = 0;
+        }
+
+        function updateNavIcons() {
+            const tabs = ['home', 'budget', 'notes', 'settings'];
+            tabs.forEach(t => {
+                const btn = document.getElementById('nav-' + t);
+                if (!btn) return;
+                if (state.activeTab === t) {
+                    btn.classList.add('text-brand-600');
+                    btn.classList.remove('text-slate-400');
+                } else {
+                    btn.classList.remove('text-brand-600');
+                    btn.classList.add('text-slate-400');
+                }
+            });
+        }
+
+        /* ==========================================================================
+           RENDER (ANA EKRAN, DETAY, HARCAMALAR, NOTLAR, AYARLAR)
+           ========================================================================== */
+        function render() {
+            renderHeader();
+            const main = document.getElementById('app-main');
+            if (state.activeTab === 'home') {
+                if (state.activeListId) {
+                    main.innerHTML = renderListDetail();
+                } else {
+                    main.innerHTML = renderHome();
+                }
+            } else if (state.activeTab === 'budget') {
+                main.innerHTML = renderBudget();
+            } else if (state.activeTab === 'notes') {
+                main.innerHTML = renderNotes();
+            } else if (state.activeTab === 'settings') {
+                main.innerHTML = renderSettings();
+            }
+        }
+
+        function renderHeader() {
+            const header = document.getElementById('app-header');
+            const babyName = state.settings.babyName.trim();
+            const preg = getPregnancyInfo();
+            const theme = getGenderTheme();
+
+            if (state.activeTab === 'home' && state.activeListId) {
+                const list = state.lists.find(l => l.id === state.activeListId);
+                if (!list) {
+                    state.activeListId = null;
+                    render();
+                    return;
+                }
+                header.innerHTML = `
+                    <button onclick="goBackToLists()" class="flex items-center gap-1 text-brand-600 font-semibold text-sm py-1 pr-2 -ml-1 active:opacity-70">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        <span>Listeler</span>
+                    </button>
+                    <div class="flex-1 text-center truncate px-1">
+                        <h1 class="text-sm font-bold text-slate-800 truncate">${escapeHtml(list.emoji)} ${escapeHtml(list.title)}</h1>
+                    </div>
+                    <button onclick="confirmDeleteList('${list.id}')" title="Bölümü Sil" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                `;
+                return;
+            }
+
+            let title = babyName ? `${babyName}'in Listesi` : 'Bebeğimin Listesi';
+            let subtitle = preg ? `${preg.weeks} hafta ${preg.days} günlük` : 'İhtiyaç & Harcama Takibi';
+
+            if (state.activeTab === 'budget') {
+                title = 'Harcamalar';
+                subtitle = 'Tüm listelerin bütçe özeti';
+            } else if (state.activeTab === 'notes') {
+                title = 'Notlarım';
+                subtitle = 'Kendi notlarınızı ekleyin';
+            } else if (state.activeTab === 'settings') {
+                title = 'Ayarlar';
+                subtitle = 'Bebek bilgileri & gebelik haftası';
+            }
+
+            header.innerHTML = `
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-2xl bg-brand-50 border border-brand-100 flex items-center justify-center text-lg shrink-0">
+                        ${theme.icon}
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base font-extrabold text-slate-800 truncate leading-tight">${escapeHtml(title)}</h1>
+                        <p class="text-[11px] font-medium text-slate-400 truncate">${escapeHtml(subtitle)}</p>
+                    </div>
+                </div>
+                ${state.activeTab === 'notes' ? `
+                    <button onclick="openNoteModal()" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-semibold shadow-sm active:scale-95 transition">
+                        + Not Ekle
+                    </button>
+                ` : ''}
+            `;
+        }
+
+        function renderHome() {
+            const grand = getGrandStats();
+            const preg = getPregnancyInfo();
+            const theme = getGenderTheme();
+            const babyName = state.settings.babyName.trim();
+            const overallPct = grand.totalCount > 0 ? Math.round((grand.boughtCount / grand.totalCount) * 100) : 0;
+
+            let babyBanner = '';
+            if (preg || babyName) {
+                babyBanner = `
+                    <div class="bg-gradient-to-br ${theme.gradient} rounded-3xl p-4 text-white shadow-md">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="text-[11px] font-semibold uppercase tracking-wider text-white/80">
+                                    ${escapeHtml(theme.label)}
+                                </div>
+                                <h2 class="text-xl font-extrabold mt-0.5 leading-tight">
+                                    ${babyName ? escapeHtml(babyName) : 'Bebeğimiz Geliyor'} ${theme.icon}
+                                </h2>
+                                ${preg ? `
+                                    <p class="text-sm font-semibold text-white/95 mt-1">
+                                        ${preg.weeks} Hafta ${preg.days} Günlük
+                                    </p>
+                                    <p class="text-[11px] text-white/80 mt-0.5">
+                                        Tahmini Doğum: ${escapeHtml(preg.dueDateStr)} (${preg.remainingDays} gün kaldı)
+                                    </p>
+                                ` : `
+                                    <button onclick="switchTab('settings')" class="mt-1.5 text-xs underline text-white/90">
+                                        Gebelik haftasını görmek için son adet tarihini girin
+                                    </button>
+                                `}
+                            </div>
+                            ${preg ? `
+                                <div class="bg-white/20 backdrop-blur-sm rounded-2xl px-3 py-2 text-center shrink-0">
+                                    <div class="text-lg font-extrabold leading-none">${preg.weeks}</div>
+                                    <div class="text-[10px] font-semibold text-white/85 mt-0.5">HAFTA</div>
+                                </div>
+                            ` : ''}
+                        </div>
+                        ${preg ? `
+                            <div class="mt-3">
+                                <div class="w-full h-2 bg-white/25 rounded-full overflow-hidden">
+                                    <div class="h-full bg-white rounded-full transition-all" style="width:${preg.progressPct}%"></div>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            const listCards = state.lists.map(list => {
+                const s = getListStats(list);
+                const pct = s.totalCount > 0 ? Math.round((s.boughtCount / s.totalCount) * 100) : 0;
+                return `
+                    <button onclick="openList('${list.id}')" class="w-full text-left bg-white rounded-2xl p-4 border border-slate-100 shadow-sm active:scale-[0.99] transition-all flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-50 flex items-center justify-center text-2xl shrink-0">
+                            ${escapeHtml(list.emoji)}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-sm font-bold text-slate-800 truncate">${escapeHtml(list.title)}</h3>
+                                <span class="text-xs font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-lg shrink-0">
+                                    ${formatTL(s.totalSpent)}
+                                </span>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1">
+                                <span>${s.boughtCount} / ${s.totalCount} alındı</span>
+                                <span>%${pct}</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1.5">
+                                <div class="h-full bg-brand-500 rounded-full transition-all" style="width:${pct}%"></div>
+                            </div>
+                        </div>
+                        <svg class="w-4 h-4 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                ${babyBanner}
+
+                <!-- Genel Özet Kartı -->
+                <div class="bg-white rounded-3xl p-4 border border-slate-100 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Tüm Listeler Toplamı</p>
+                            <p class="text-2xl font-extrabold text-slate-800 mt-0.5">${formatTL(grand.totalSpent)}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold">
+                                ${grand.boughtCount} / ${grand.totalCount} Alındı
+                            </span>
+                            <p class="text-[11px] text-slate-400 mt-1">Tamamlanma: %${overallPct}</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <div class="bg-emerald-50/70 rounded-2xl p-2.5 border border-emerald-100/70">
+                            <p class="text-[10px] font-semibold text-emerald-700 uppercase">Alınanlar</p>
+                            <p class="text-sm font-bold text-emerald-800 mt-0.5">${formatTL(grand.boughtSpent)}</p>
+                        </div>
+                        <div class="bg-amber-50/70 rounded-2xl p-2.5 border border-amber-100/70">
+                            <p class="text-[10px] font-semibold text-amber-700 uppercase">Kalanlar</p>
+                            <p class="text-sm font-bold text-amber-800 mt-0.5">${formatTL(grand.remainingSpent)}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bölümler -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between px-1">
+                        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">İhtiyaç Bölümleri (${state.lists.length})</h2>
+                    </div>
+                    ${listCards}
+
+                    <!-- Yeni Bölüm Ekle Kartı -->
+                    <button onclick="openNewListModal()" class="w-full py-3.5 px-4 rounded-2xl border-2 border-dashed border-brand-200 bg-brand-50/40 text-brand-700 font-bold text-sm flex items-center justify-center gap-2 hover:bg-brand-50 active:scale-[0.99] transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        <span>Yeni Bölüm Ekle</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderListDetail() {
+            const list = state.lists.find(l => l.id === state.activeListId);
+            if (!list) return '';
+            const stats = getListStats(list);
+            const grand = getGrandStats();
+
+            const filteredItems = list.items.filter(item => {
+                if (state.filter === 'bought') return item.bought;
+                if (state.filter === 'remaining') return !item.bought;
+                return true;
+            });
+
+            const itemsHtml = filteredItems.length === 0
+                ? `<div class="bg-white rounded-2xl p-8 text-center border border-slate-100 text-slate-400 text-sm">Bu filtrede gösterilecek ürün yok.</div>`
+                : filteredItems.map(item => `
+                    <div class="bg-white rounded-2xl p-3.5 border ${item.bought ? 'border-brand-200 bg-brand-50/20' : 'border-slate-100'} shadow-sm space-y-2.5 transition-colors">
+                        <div class="flex items-start justify-between gap-2.5">
+                            <div class="flex-1 min-w-0 pt-0.5">
+                                <p class="text-sm font-semibold leading-snug ${item.bought ? 'line-through text-slate-400' : 'text-slate-800'}">
+                                    ${escapeHtml(item.name)}
+                                </p>
+                            </div>
+
+                            <!-- Adet Kontrolü -->
+                            <div class="flex items-center bg-slate-100 rounded-xl p-0.5 shrink-0">
+                                <button onclick="changeQty('${list.id}', '${item.id}', -1)" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-600 font-bold hover:bg-white active:scale-95">−</button>
+                                <input type="number" min="1" value="${item.qty || 1}" onchange="setQty('${list.id}', '${item.id}', this.value)" class="w-8 text-center bg-transparent text-xs font-bold text-slate-800 focus:outline-none">
+                                <button onclick="changeQty('${list.id}', '${item.id}', 1)" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-600 font-bold hover:bg-white active:scale-95">+</button>
+                            </div>
+
+                            <!-- Aldım Kutucuğu -->
+                            <button onclick="toggleBought('${list.id}', '${item.id}')" aria-label="Aldım" class="w-8 h-8 rounded-xl border-2 flex items-center justify-center shrink-0 transition-all ${item.bought ? 'bg-brand-600 border-brand-600 text-white' : 'border-brand-400 bg-white text-transparent hover:bg-brand-50'}">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            </button>
+                        </div>
+
+                        <!-- Ücret Girişi ve Silme -->
+                        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100/80">
+                            <div class="flex items-center gap-1.5 flex-1">
+                                <span class="text-xs font-semibold text-slate-400">Ücret:</span>
+                                <div class="relative flex-1 max-w-[150px]">
+                                    <input type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" value="${escapeHtml(item.price)}" oninput="updatePrice('${list.id}', '${item.id}', this.value)" class="w-full pl-2.5 pr-7 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-bold text-slate-700 focus:outline-none focus:border-brand-500 focus:bg-white">
+                                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">₺</span>
+                                </div>
+                            </div>
+                            <button onclick="deleteItem('${list.id}', '${item.id}')" title="Ürünü Sil" class="p-1.5 rounded-lg text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+            return `
+                <!-- Yeni Ürün Ekleme -->
+                <div class="bg-white rounded-2xl p-2.5 border border-slate-200/80 shadow-sm flex items-center gap-2">
+                    <input id="new-item-input" type="text" placeholder="Öğe eklemek için yazın..." onkeydown="if(event.key==='Enter') addItem('${list.id}')" class="flex-1 px-2.5 py-1.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none bg-transparent">
+                    <button onclick="addItem('${list.id}')" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold shrink-0 active:scale-95 transition">
+                        + Ekle
+                    </button>
+                </div>
+
+                <!-- Filtre Sekmeleri ve Sütun Başlıkları -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="setFilter('all')" class="px-3 py-1 rounded-full text-xs font-semibold transition ${state.filter === 'all' ? 'bg-slate-800 text-white' : 'bg-white text-slate-500 border border-slate-200'}">Tümü (${stats.totalCount})</button>
+                        <button onclick="setFilter('remaining')" class="px-3 py-1 rounded-full text-xs font-semibold transition ${state.filter === 'remaining' ? 'bg-amber-500 text-white' : 'bg-white text-slate-500 border border-slate-200'}">Kalan (${stats.totalCount - stats.boughtCount})</button>
+                        <button onclick="setFilter('bought')" class="px-3 py-1 rounded-full text-xs font-semibold transition ${state.filter === 'bought' ? 'bg-brand-600 text-white' : 'bg-white text-slate-500 border border-slate-200'}">Aldım (${stats.boughtCount})</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between px-2 text-[11px] font-bold text-brand-700 uppercase tracking-wide">
+                    <span>Ürün</span>
+                    <div class="flex items-center gap-6 pr-1">
+                        <span>Adet</span>
+                        <span>Aldım</span>
+                    </div>
+                </div>
+
+                <!-- Ürün Satırları -->
+                <div class="space-y-2.5">
+                    ${itemsHtml}
+                </div>
+
+                <!-- Liste Altı Harcama Özeti (Bu Liste + Tüm Listeler) -->
+                <div class="space-y-2.5 pt-2">
+                    <div class="bg-white rounded-2xl p-4 border border-brand-200 shadow-sm space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Bu Liste Toplamı</span>
+                            <span id="summary-list-total" class="text-lg font-extrabold text-brand-700">${formatTL(stats.totalSpent)}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+                            <span>Alınan: <strong id="summary-list-bought" class="text-emerald-600">${formatTL(stats.boughtSpent)}</strong></span>
+                            <span>Kalan: <strong id="summary-list-remaining" class="text-amber-600">${formatTL(stats.remainingSpent)}</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800 text-white rounded-2xl p-4 shadow-sm space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-300 uppercase">Tüm Listeler Genel Toplamı</span>
+                            <span id="summary-grand-total" class="text-lg font-extrabold text-brand-300">${formatTL(grand.totalSpent)}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-300 pt-1 border-t border-slate-700">
+                            <span>Alınan: <strong id="summary-grand-bought" class="text-emerald-300">${formatTL(grand.boughtSpent)}</strong></span>
+                            <span>Kalan: <strong id="summary-grand-remaining" class="text-amber-300">${formatTL(grand.remainingSpent)}</strong></span>
+                        </div>
+                    </div>
+
+                    <button onclick="shareList('${list.id}')" class="w-full py-3 rounded-2xl bg-brand-50 text-brand-700 border border-brand-200 text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.99] transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                        <span>Listeyi Paylaş / Kopyala</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderBudget() {
+            const grand = getGrandStats();
+            const rows = state.lists.map(list => {
+                const s = getListStats(list);
+                const share = grand.totalSpent > 0 ? Math.round((s.totalSpent / grand.totalSpent) * 100) : 0;
+                return `
+                    <button onclick="openList('${list.id}')" class="w-full text-left bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm space-y-2 active:scale-[0.99] transition">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-lg">${escapeHtml(list.emoji)}</span>
+                                <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(list.title)}</span>
+                            </div>
+                            <span class="text-sm font-extrabold text-brand-700 shrink-0">${formatTL(s.totalSpent)}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-400">
+                            <span>Alınan: <strong class="text-emerald-600">${formatTL(s.boughtSpent)}</strong> · Kalan: <strong class="text-amber-600">${formatTL(s.remainingSpent)}</strong></span>
+                            <span>%${share}</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-brand-500 rounded-full" style="width:${share}%"></div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div class="bg-slate-800 text-white rounded-3xl p-5 shadow-md space-y-4">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Tüm Listeler Toplam Harcama</p>
+                        <p class="text-3xl font-extrabold text-white mt-1">${formatTL(grand.totalSpent)}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <div class="bg-white/10 rounded-2xl p-3">
+                            <p class="text-[11px] text-emerald-300 font-semibold">Alınanlar Toplamı</p>
+                            <p class="text-base font-extrabold text-white mt-0.5">${formatTL(grand.boughtSpent)}</p>
+                            <p class="text-[11px] text-slate-300 mt-0.5">${grand.boughtCount} ürün</p>
+                        </div>
+                        <div class="bg-white/10 rounded-2xl p-3">
+                            <p class="text-[11px] text-amber-300 font-semibold">Kalanlar Toplamı</p>
+                            <p class="text-base font-extrabold text-white mt-0.5">${formatTL(grand.remainingSpent)}</p>
+                            <p class="text-[11px] text-slate-300 mt-0.5">${grand.totalCount - grand.boughtCount} ürün</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5">
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider px-1">Bölüm Bazlı Harcamalar</h2>
+                    ${rows}
+                </div>
+            `;
+        }
+
+        function renderNotes() {
+            if (state.notes.length === 0) {
+                return `
+                    <div class="bg-white rounded-3xl p-8 text-center border border-slate-100 shadow-sm space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto text-2xl">📝</div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800">Henüz notunuz yok</h3>
+                            <p class="text-xs text-slate-400 mt-1">Doktor soruları, hastane çantası veya alışveriş notlarınızı buraya ekleyebilirsiniz.</p>
+                        </div>
+                        <button onclick="openNoteModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">
+                            + İlk Notu Ekle
+                        </button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="space-y-3">
+                    ${state.notes.map(note => `
+                        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="text-sm font-bold text-slate-800 leading-snug">${escapeHtml(note.title)}</h3>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button onclick="openNoteModal('${note.id}')" title="Düzenle" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                    </button>
+                                    <button onclick="confirmDeleteNote('${note.id}')" title="Sil" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(note.content)}</p>
+                            ${note.updatedAt ? `<p class="text-[10px] text-slate-400 pt-1">Güncelleme: ${escapeHtml(note.updatedAt)}</p>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderSettings() {
+            const s = state.settings;
+            const preg = getPregnancyInfo();
+
+            return `
+                <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm space-y-4">
+                    <h2 class="text-sm font-bold text-slate-800">Bebek & Gebelik Bilgileri</h2>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1.5">Bebeğinizin İsmi</label>
+                        <input id="set-baby-name" type="text" value="${escapeHtml(s.babyName)}" placeholder="Örn: Ela, Kerem, Minik..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1.5">Cinsiyet</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="selectGender('unknown')" id="gender-unknown" class="py-2.5 rounded-xl text-xs font-bold border transition ${s.gender === 'unknown' ? 'bg-brand-50 border-brand-500 text-brand-700' : 'bg-slate-50 border-slate-200 text-slate-500'}">👶 Belirsiz</button>
+                            <button type="button" onclick="selectGender('girl')" id="gender-girl" class="py-2.5 rounded-xl text-xs font-bold border transition ${s.gender === 'girl' ? 'bg-pink-50 border-pink-400 text-pink-600' : 'bg-slate-50 border-slate-200 text-slate-500'}">🎀 Kız</button>
+                            <button type="button" onclick="selectGender('boy')" id="gender-boy" class="py-2.5 rounded-xl text-xs font-bold border transition ${s.gender === 'boy' ? 'bg-sky-50 border-sky-400 text-sky-600' : 'bg-slate-50 border-slate-200 text-slate-500'}">💙 Erkek</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1.5">Son Adet Tarihi (SAT)</label>
+                        <input id="set-lmp-date" type="date" value="${escapeHtml(s.lmpDate)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100">
+                        <p class="text-[11px] text-slate-400 mt-1">Gebelik haftanız ve tahmini doğum tarihiniz otomatik hesaplanır.</p>
+                    </div>
+
+                    ${preg ? `
+                        <div class="bg-brand-50/70 rounded-2xl p-3.5 border border-brand-100 space-y-1">
+                            <p class="text-xs font-bold text-brand-800">Şu an: ${preg.weeks} Hafta ${preg.days} Günlük</p>
+                            <p class="text-[11px] text-brand-700">Tahmini Doğum Tarihi: <strong>${escapeHtml(preg.dueDateStr)}</strong></p>
+                            <p class="text-[11px] text-brand-600">Doğuma kalan süre: ${preg.remainingDays} gün</p>
+                        </div>
+                    ` : ''}
+
+                    <button onclick="saveSettings()" class="w-full py-3 rounded-2xl bg-brand-600 text-white text-sm font-bold shadow-sm shadow-brand-200 active:scale-[0.99] transition">
+                        Bilgileri Kaydet
+                    </button>
+                </div>
+
+                <!-- Veri Yönetimi -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm space-y-3">
+                    <h2 class="text-sm font-bold text-slate-800">Veri Yönetimi</h2>
+                    <p class="text-xs text-slate-400 leading-relaxed">Tüm işaretleriniz, girdiğiniz ücretler ve notlarınız cihazınızda otomatik olarak saklanır.</p>
+                    <button onclick="confirmResetAll()" class="w-full py-2.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold hover:bg-rose-100 transition">
+                        Tüm Verileri Varsayılana Sıfırla
+                    </button>
+                </div>
+            `;
+        }
+
+        /* ==========================================================================
+           ÜRÜN İŞLEMLERİ
+           ========================================================================== */
+        function setFilter(f) {
+            state.filter = f;
+            render();
+        }
+
+        function toggleBought(listId, itemId) {
+            const list = state.lists.find(l => l.id === listId);
+            if (!list) return;
+            const item = list.items.find(i => i.id === itemId);
+            if (!item) return;
+            item.bought = !item.bought;
+            saveState();
+            render();
+        }
+
+        function changeQty(listId, itemId, delta) {
+            const list = state.lists.find(l => l.id === listId);
+            if (!list) return;
+            const item = list.items.find(i => i.id === itemId);
+            if (!item) return;
+            const next = Math.max(1, (parseInt(item.qty, 10) || 1) + delta);
+            item.qty = next;
+            saveState();
+            render();
+        }
+
+        function setQty(listId, itemId, value) {
+            const list = state.lists.find(l => l.id === listId);
+            if (!list) return;
+            const item = list.items.find(i => i.id === itemId);
+            if (!item) return;
+            const parsed = parseInt(value, 10);
+            item.qty = isNaN(parsed) || parsed < 1 ? 1 : parsed;
+            saveState();
+            render();
+        }
+
+        function updatePrice(listId, itemId, value) {
+            const list = state.lists.find(l => l.id === listId);
+            if (!list) return;
+            const item = list.items.find(i => i.id === itemId);
+            if (!item) return;
+            item.price = value;
+            saveState();
+            updateLiveTotals(list);
+        }
+
+        function updateLiveTotals(list) {
+            const stats = getListStats(list);
+            const grand = getGrandStats();
+            const setTxt = (id, txt) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = txt;
+            };
+            setTxt('summary-list-total', formatTL(stats.totalSpent));
+            setTxt('summary-list-bought', formatTL(stats.boughtSpent));
+            setTxt('summary-list-remaining', formatTL(stats.remainingSpent));
+            setTxt('summary-grand-total', formatTL(grand.totalSpent));
+            setTxt('summary-grand-bought', formatTL(grand.boughtSpent));
+            setTxt('summary-grand-remaining', formatTL(grand.remainingSpent));
+        }
+
+        function addItem(listId) {
+            const input = document.getElementById('new-item-input');
+            if (!input) return;
+            const name = input.value.trim();
+            if (!name) return;
+            const list = state.lists.find(l => l.id === listId);
+            if (!list) return;
+
+            list.items.unshift(makeItem('item-' + Date.now(), name, 1));
+            saveState();
+            render();
+            showToast('Ürün eklendi');
+        }
+
+        function deleteItem(listId, itemId) {
+            const list = state.lists.find(l => l.id === listId);
+            if (!list) return;
+            list.items = list.items.filter(i => i.id !== itemId);
+            saveState();
+            render();
+            showToast('Ürün silindi');
+        }
+
+        function shareList(listId) {
+            const list = state.lists.find(l => l.id === listId);
+            if (!list) return;
+            const stats = getListStats(list);
+            const lines = [
+                `${list.emoji} ${list.title}`,
+                '-------------------------',
+                ...list.items.map(i => `${i.bought ? '✅' : '⬜'} ${i.name} (${i.qty || 1} adet)${parsePrice(i.price) > 0 ? ' - ' + formatTL(parsePrice(i.price)) : ''}`),
+                '-------------------------',
+                `Liste Toplamı: ${formatTL(stats.totalSpent)} (Alınan: ${formatTL(stats.boughtSpent)})`
+            ];
+            const text = lines.join('\n');
+
+            if (navigator.share) {
+                navigator.share({ title: list.title, text }).catch(() => {});
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast('Liste panoya kopyalandı'))
+                    .catch(() => showToast('Kopyalanamadı'));
+            } else {
+                showToast('Paylaşım desteklenmiyor');
+            }
+        }
+
+        /* ==========================================================================
+           BÖLÜM EKLEME / SİLME
+           ========================================================================== */
+        function openNewListModal() {
+            selectedNewListEmoji = '🎒';
+            document.getElementById('new-list-title').value = '';
+            renderEmojiPicker();
+            const modal = document.getElementById('modal-new-list');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('new-list-title').focus(), 50);
+        }
+
+        function closeNewListModal() {
+            const modal = document.getElementById('modal-new-list');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderEmojiPicker() {
+            const container = document.getElementById('emoji-picker');
+            if (!container) return;
+            container.innerHTML = EMOJI_OPTIONS.map(em => `
+                <button type="button" onclick="pickEmoji('${em}')" class="w-9 h-9 rounded-xl text-lg flex items-center justify-center border transition ${selectedNewListEmoji === em ? 'bg-brand-50 border-brand-500 scale-105' : 'bg-slate-50 border-slate-200'}">
+                    ${em}
+                </button>
+            `).join('');
+        }
+
+        function pickEmoji(em) {
+            selectedNewListEmoji = em;
+            renderEmojiPicker();
+        }
+
+        function createNewList() {
+            const input = document.getElementById('new-list-title');
+            const title = input.value.trim();
+            if (!title) {
+                showToast('Lütfen bölüm adı yazın');
+                return;
+            }
+            const newList = {
+                id: 'list-' + Date.now(),
+                title,
+                emoji: selectedNewListEmoji,
+                items: []
+            };
+            state.lists.push(newList);
+            saveState();
+            closeNewListModal();
+            openList(newList.id);
+            showToast('Yeni bölüm oluşturuldu');
+        }
+
+        function confirmDeleteList(listId) {
+            const list = state.lists.find(l => l.id === listId);
+            if (!list) return;
+            openConfirmModal(
+                'Bölümü Sil',
+                `"${list.title}" bölümünü ve içindeki tüm ürünleri silmek istediğinize emin misiniz?`,
+                'Sil',
+                () => {
+                    state.lists = state.lists.filter(l => l.id !== listId);
+                    state.activeListId = null;
+                    saveState();
+                    render();
+                    showToast('Bölüm silindi');
+                }
+            );
+        }
+
+        /* ==========================================================================
+           NOTLAR İŞLEMLERİ
+           ========================================================================== */
+        function openNoteModal(noteId = null) {
+            editingNoteId = noteId;
+            const heading = document.getElementById('modal-note-heading');
+            const titleEl = document.getElementById('note-title-input');
+            const contentEl = document.getElementById('note-content-input');
+
+            if (noteId) {
+                const note = state.notes.find(n => n.id === noteId);
+                heading.textContent = 'Notu Düzenle';
+                titleEl.value = note ? note.title : '';
+                contentEl.value = note ? note.content : '';
+            } else {
+                heading.textContent = 'Yeni Not Ekle';
+                titleEl.value = '';
+                contentEl.value = '';
+            }
+
+            const modal = document.getElementById('modal-note');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => titleEl.focus(), 50);
+        }
+
+        function closeNoteModal() {
+            const modal = document.getElementById('modal-note');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            editingNoteId = null;
+        }
+
+        function saveNote() {
+            const title = document.getElementById('note-title-input').value.trim();
+            const content = document.getElementById('note-content-input').value.trim();
+            if (!title && !content) {
+                showToast('Lütfen başlık veya not yazın');
+                return;
+            }
+            const todayStr = new Date().toLocaleDateString('tr-TR');
+
+            if (editingNoteId) {
+                const note = state.notes.find(n => n.id === editingNoteId);
+                if (note) {
+                    note.title = title || 'Başlıksız Not';
+                    note.content = content;
+                    note.updatedAt = todayStr;
+                }
+                showToast('Not güncellendi');
+            } else {
+                state.notes.unshift({
+                    id: 'note-' + Date.now(),
+                    title: title || 'Başlıksız Not',
+                    content,
+                    updatedAt: todayStr
+                });
+                showToast('Not eklendi');
+            }
+
+            saveState();
+            closeNoteModal();
+            render();
+        }
+
+        function confirmDeleteNote(noteId) {
+            openConfirmModal(
+                'Notu Sil',
+                'Bu notu silmek istediğinize emin misiniz?',
+                'Sil',
+                () => {
+                    state.notes = state.notes.filter(n => n.id !== noteId);
+                    saveState();
+                    render();
+                    showToast('Not silindi');
+                }
+            );
+        }
+
+        /* ==========================================================================
+           AYARLAR İŞLEMLERİ
+           ========================================================================== */
+        function selectGender(g) {
+            state.settings.gender = g;
+            const nameInput = document.getElementById('set-baby-name');
+            const lmpInput = document.getElementById('set-lmp-date');
+            if (nameInput) state.settings.babyName = nameInput.value;
+            if (lmpInput) state.settings.lmpDate = lmpInput.value;
+            render();
+        }
+
+        function saveSettings() {
+            const nameInput = document.getElementById('set-baby-name');
+            const lmpInput = document.getElementById('set-lmp-date');
+            state.settings.babyName = nameInput ? nameInput.value.trim() : '';
+            state.settings.lmpDate = lmpInput ? lmpInput.value : '';
+            saveState();
+            render();
+            showToast('Ayarlar kaydedildi');
+        }
+
+        function confirmResetAll() {
+            openConfirmModal(
+                'Verileri Sıfırla',
+                'Tüm işaretler, ücretler, eklediğiniz bölümler ve notlar varsayılan haline döndürülecek. Emin misiniz?',
+                'Sıfırla',
+                () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    state.lists = clone(DEFAULT_LISTS);
+                    state.notes = clone(DEFAULT_NOTES);
+                    state.settings = { ...DEFAULT_SETTINGS };
+                    state.activeListId = null;
+                    saveState();
+                    render();
+                    showToast('Tüm veriler sıfırlandı');
+                }
+            );
+        }
+
+        /* ==========================================================================
+           ONAY MODALI
+           ========================================================================== */
+        function openConfirmModal(title, desc, actionLabel, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-desc').textContent = desc;
+            const btn = document.getElementById('confirm-action-btn');
+            btn.textContent = actionLabel || 'Sil';
+            pendingConfirmAction = onConfirm;
+            btn.onclick = () => {
+                const fn = pendingConfirmAction;
+                closeConfirmModal();
+                if (typeof fn === 'function') fn();
+            };
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirmAction = null;
+        }
+
+        /* ==========================================================================
+           BAŞLATMA
+           ========================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            updateNavIcons();
+            render();
+        });
+    </script>
+</body>
+</html>

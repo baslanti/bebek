@@ -1,0 +1,6 @@
+{
+  "name": "Bebeğimin İhtiyaç Listesi",
+  "description": "Bebek hazırlık listeleri, harcama takibi, kişisel notlar ve gebelik haftası hesaplama uygulaması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
